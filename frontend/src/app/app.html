@@ -1,0 +1,197 @@
+
+
+
+  
+<div class="dashboard">
+
+  <aside class="sidebar">
+    <div class="brand">TaskFlow</div>
+    <p class="menu-label">WORKSPACE</p>
+    <div class="menu-item active">▦ Dashboard</div>
+    <div class="menu-item">☑ All Tasks</div>
+    <div class="sidebar-footer">Task Management System</div>
+  </aside>
+
+  <main class="main-content">
+
+    <header class="topbar">
+      <div>
+        <h1>Task Dashboard</h1>
+        <p>Manage your tasks and track your progress.</p>
+      </div>
+      <button class="primary-btn" type="button" (click)="openAddForm()">
+        + Create Task
+      </button>
+    </header>
+
+    @if (errorMessage) {
+      <div class="alert error">{{ errorMessage }}</div>
+    }
+
+    @if (successMessage) {
+      <div class="alert success">{{ successMessage }}</div>
+    }
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span>Total Tasks</span>
+        <h2>{{ getTotalTasks() }}</h2>
+      </div>
+      <div class="stat-card">
+        <span>To Do</span>
+        <h2>{{ getStatusCount('To Do') }}</h2>
+      </div>
+      <div class="stat-card">
+        <span>In Progress</span>
+        <h2>{{ getStatusCount('In Progress') }}</h2>
+      </div>
+      <div class="stat-card">
+        <span>Completed</span>
+        <h2>{{ getStatusCount('Done') }}</h2>
+      </div>
+    </section>
+
+    <section class="task-section">
+      <div class="section-heading">
+        <div>
+          <h2>All Tasks</h2>
+          <p>View and manage your tasks</p>
+        </div>
+
+        <div class="filters">
+          <select [(ngModel)]="statusFilter" (ngModelChange)="loadTasks()">
+            <option value="">All Status</option>
+            <option value="To Do">To Do</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Done">Done</option>
+          </select>
+
+          <select [(ngModel)]="priorityFilter" (ngModelChange)="loadTasks()">
+            <option value="">All Priority</option>
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+            <option value="Critical">Critical</option>
+          </select>
+        </div>
+      </div>
+
+      @if (loading) {
+        <p class="loading">Loading tasks...</p>
+      } @else {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th>Assigned To</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Created Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (task of tasks; track task.id) {
+                <tr>
+                  <td>
+                    <strong>{{ task.title }}</strong>
+                    <small>{{ task.description }}</small>
+                  </td>
+                  <td>{{ task.assigned_to || 'Unassigned' }}</td>
+                  <td>
+                    <span class="priority" [class]="'priority ' + task.priority.toLowerCase()">
+                      {{ task.priority }}
+                    </span>
+                  </td>
+                  <td>
+                    <select
+                      [ngModel]="task.status"
+                      (ngModelChange)="updateTaskStatus(task, $event)">
+                      <option value="To Do">To Do</option>
+                      <option value="In Progress">In Progress</option>
+                      <option value="Done">Done</option>
+                    </select>
+                  </td>
+                  <td>{{ task.created_date | date:'dd MMM yyyy' }}</td>
+                  <td>
+                    <button class="edit-btn" type="button" (click)="editTask(task)">Edit</button>
+                    <button class="delete-btn" type="button" (click)="deleteTask(task.id)">Delete</button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" class="empty-state">No tasks found.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    @if (showForm) {
+      <div class="modal-backdrop">
+        <div class="task-modal">
+          <h2>{{ editingTaskId ? 'Edit Task' : 'Create New Task' }}</h2>
+
+          <form (ngSubmit)="saveTask()">
+            <label>Task Title *</label>
+            <input
+              type="text"
+              name="title"
+              [(ngModel)]="formData.title"
+              placeholder="Enter task title"
+              required>
+
+            <label>Description</label>
+            <textarea
+              name="description"
+              [(ngModel)]="formData.description"
+              placeholder="Enter task description"></textarea>
+
+            <label>Assigned To</label>
+            <input
+              type="text"
+              name="assigned_to"
+              [(ngModel)]="formData.assigned_to"
+              placeholder="Enter employee name">
+
+            <div class="form-row">
+              <div>
+                <label>Status</label>
+                <select name="status" [(ngModel)]="formData.status">
+                  <option value="To Do">To Do</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Done">Done</option>
+                </select>
+              </div>
+
+              <div>
+                <label>Priority</label>
+                <select name="priority" [(ngModel)]="formData.priority">
+                  <option value="Low">Low</option>
+                  <option value="Medium">Medium</option>
+                  <option value="High">High</option>
+                  <option value="Critical">Critical</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="modal-actions">
+              <button class="cancel-btn" type="button" (click)="closeForm()">Cancel</button>
+              <button class="primary-btn" type="submit">
+                {{ editingTaskId ? 'Update Task' : 'Save Task' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    }
+
+  </main>
+</div>
+
+
+
