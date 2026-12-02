@@ -1,0 +1,131 @@
+<div class="page-head">
+  <div>
+    <h1>Tasks</h1>
+    <p class="muted">Search, filter and manage everything in one place.</p>
+  </div>
+</div>
+
+<section class="card">
+  <div class="toolbar">
+    <div class="search">
+      <app-icon name="search" />
+      <input #searchInput class="input" type="search" placeholder="Search title, description or assignee"
+        aria-label="Search tasks (press / to focus)" [ngModel]="search()" (ngModelChange)="onSearch($event)" />
+      @if (!search()) { <kbd class="kbd hint" aria-hidden="true">/</kbd> }
+    </div>
+
+    <select class="select" aria-label="Filter by priority" [ngModel]="store.filters().priority ?? ''"
+      (ngModelChange)="setPriority($event)">
+      <option value="">All priorities</option>
+      @for (p of priorities; track p) { <option [value]="p">{{ p }}</option> }
+    </select>
+
+    <select class="select" aria-label="Sort tasks" [ngModel]="store.filters().ordering"
+      (ngModelChange)="store.setFilters({ ordering: $event })">
+      @for (o of orderings; track o.value) { <option [value]="o.value">{{ o.label }}</option> }
+    </select>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Filter by status">
+    @for (t of tabs(); track t.label) {
+      <button type="button" role="tab" [class.active]="(store.filters().status ?? '') === t.value"
+        [attr.aria-selected]="(store.filters().status ?? '') === t.value" (click)="setStatus(t.value)">
+        {{ t.label }} <span class="tab-count">{{ t.count }}</span>
+      </button>
+    }
+    @if (store.hasActiveFilters()) {
+      <button type="button" class="btn btn-ghost btn-sm clear" (click)="clearFilters()">
+        <app-icon name="close" [size]="14" /> Clear filters
+      </button>
+    }
+  </div>
+
+  @if (store.loadError() && store.tasks().length === 0 && !store.loading()) {
+    <app-error-state [message]="store.loadError()" (retry)="store.refresh()" />
+  } @else {
+  <div class="table-wrap" [attr.aria-busy]="store.loading()">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Task</th>
+          <th scope="col">Assignee</th>
+          <th scope="col">Priority</th>
+          <th scope="col">Due</th>
+          <th scope="col" class="actions-col"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (store.loading() && store.tasks().length === 0) {
+          @for (n of skeletonRows; track n) {
+            <tr class="sk-row"><td colspan="5"><div class="skeleton"></div></td></tr>
+          }
+        } @else {
+          @for (task of store.tasks(); track task.id) {
+            <tr [class.dim]="store.loading()">
+              <td data-label="Task">
+                <div class="title-cell">
+                  <strong>{{ task.title }}</strong>
+                  @if (task.description) { <span class="desc">{{ task.description }}</span> }
+                </div>
+              </td>
+              <td data-label="Assignee">
+                @if (task.assigned_to) {
+                  <span class="person"><span class="avatar">{{ initials(task.assigned_to) }}</span>{{ task.assigned_to }}</span>
+                } @else {
+                  <span class="muted">Unassigned</span>
+                }
+              </td>
+              <td data-label="Priority"><app-priority-badge [value]="task.priority" /></td>
+              <td data-label="Due">
+                @if (task.due_date) {
+                  <span class="due-cell">
+                    <span class="due" [class.overdue]="isOverdue(task)">
+                      <app-icon [name]="isOverdue(task) ? 'alert' : 'calendar'" [size]="14" />
+                      {{ task.due_date | date: 'dd MMM yyyy' }}
+                    </span>
+                    @if (dueInfo(task); as due) {
+                      @if (due.text) { <span class="due-hint" [class]="'due-hint ' + due.tone">{{ due.text }}</span> }
+                    }
+                  </span>
+                } @else {
+                  <span class="muted">—</span>
+                }
+              </td>
+              <td class="actions-col">
+                <button class="icon-btn" type="button" [attr.aria-label]="'Edit ' + task.title" (click)="store.openEdit(task)">
+                  <app-icon name="edit" />
+                </button>
+                <button class="icon-btn danger" type="button" [attr.aria-label]="'Delete ' + task.title" (click)="store.askDelete(task)">
+                  <app-icon name="trash" />
+                </button>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+
+    @if (!store.loading() && store.tasks().length === 0) {
+      <div class="empty">
+        <app-icon [name]="store.hasActiveFilters() ? 'search' : 'inbox'" [size]="30" />
+        @if (store.hasActiveFilters()) {
+          <p><strong>No tasks match your filters</strong></p>
+          <p class="muted">Try a different search or clear the filters.</p>
+          <button class="btn btn-secondary" type="button" (click)="clearFilters()">Clear filters</button>
+        } @else {
+          <p><strong>No tasks yet</strong></p>
+          <p class="muted">Create your first task to get started.</p>
+          <button class="btn btn-primary" type="button" (click)="store.openCreate()">
+            <app-icon name="plus" /> New task
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  }
+
+  <div class="foot muted" aria-live="polite">
+    @if (!store.loading()) { Showing {{ store.tasks().length }} {{ store.tasks().length === 1 ? 'task' : 'tasks' }} }
+  </div>
+</section>

@@ -1,0 +1,194 @@
+
+<!-- Toast Notification -->
+@if (toastMessage()) {
+  <div
+    class="toast-message"
+    [class.success]="toastType() === 'success'"
+    [class.toast-error]="toastType() === 'error'">
+
+    <span>{{ toastType() === 'success' ? '✓' : '!' }}</span>
+    {{ toastMessage() }}
+
+  </div>
+}
+
+<div class="page-head">
+  <div>
+    <h1>Lead Management</h1>
+    <p class="muted">Track and manage your sales opportunities.</p>
+  </div>
+
+  <button class="btn btn-primary" type="button" (click)="openForm()">
+    + Add Lead
+  </button>
+</div>
+
+<section class="stats">
+  <div class="stat"><span class="label">Total Leads</span><strong>{{ totalLeads() }}</strong></div>
+  <div class="stat"><span class="label">New</span><strong>{{ newLeads() }}</strong></div>
+  <div class="stat"><span class="label">Contacted</span><strong>{{ contactedLeads() }}</strong></div>
+  <div class="stat"><span class="label">Interested</span><strong>{{ interestedLeads() }}</strong></div>
+  <div class="stat"><span class="label">Qualified</span><strong>{{ qualifiedLeads() }}</strong></div>
+  <div class="stat"><span class="label">Converted</span><strong>{{ convertedLeads() }}</strong></div>
+  <div class="stat"><span class="label">Lost</span><strong>{{ lostLeads() }}</strong></div>
+</section>
+
+<section class="card filter-card">
+  <div class="filter-controls">
+    <input
+      type="text"
+      placeholder="Search by contact name or source..."
+      [ngModel]="searchText()"
+      (ngModelChange)="searchText.set($event)"
+    />
+
+    <select
+      [ngModel]="selectedStatus()"
+      (ngModelChange)="selectedStatus.set($event)"
+    >
+      <option value="All">All Statuses</option>
+      @for (status of statuses; track status) {
+        <option [value]="status">{{ status }}</option>
+      }
+    </select>
+  </div>
+</section>
+
+@if (showForm()) {
+  <div class="modal-backdrop" (click)="closeForm()">
+    <section class="task-modal" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <h2>{{ editingLeadId() ? 'Edit Lead' : 'Create Lead' }}</h2>
+          <p>Add lead details to your CRM.</p>
+        </div>
+
+        <button type="button" class="modal-close" (click)="closeForm()">
+          ×
+        </button>
+      </div>
+
+      <form (ngSubmit)="saveLead()">
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>Contact *</label>
+            <select name="contact" [(ngModel)]="leadForm.contact" required>
+              <option [ngValue]="0">Select Contact</option>
+              @for (contact of contacts(); track contact.id) {
+                <option [ngValue]="contact.id">{{ contact.name }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Lead Status</label>
+            <select name="status" [(ngModel)]="leadForm.status">
+              @for (status of statuses; track status) {
+                <option [value]="status">{{ status }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Source</label>
+            <input name="source" [(ngModel)]="leadForm.source"
+              placeholder="Website, Referral..." />
+          </div>
+
+          <div class="form-group">
+            <label>Assigned To</label>
+            <input name="assigned_to" [(ngModel)]="leadForm.assigned_to"
+              placeholder="Employee name" />
+          </div>
+
+          <div class="form-group">
+            <label>Follow-up Date</label>
+            <input type="date" name="follow_up_date"
+              [(ngModel)]="leadForm.follow_up_date" />
+          </div>
+
+          <div class="form-group full-width">
+            <label>Notes</label>
+            <textarea name="notes" [(ngModel)]="leadForm.notes"
+              rows="3" placeholder="Enter lead details"></textarea>
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeForm()">
+            Cancel
+          </button>
+
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{ saving() ? 'Saving...' : editingLeadId() ? 'Update Lead' : 'Create Lead' }}
+          </button>
+        </div>
+      </form>
+
+    </section>
+  </div>
+}
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<section class="card">
+  <div class="card-head">
+    <h2>Lead List</h2>
+  </div>
+
+  <div class="card-body">
+    @if (loading()) {
+      <p class="muted">Loading leads...</p>
+    } @else if (leads().length === 0) {
+      <p class="muted">No leads available yet.</p>
+    } @else if (filteredLeads().length === 0) {
+      <p class="muted">No matching leads found.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Contact</th>
+              <th>Status</th>
+              <th>Source</th>
+              <th>Assigned To</th>
+              <th>Follow-up Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (lead of filteredLeads(); track lead.id) {
+              <tr>
+                <td>{{ lead.contact_name || 'Contact #' + lead.contact }}</td>
+                <td>{{ lead.status }}</td>
+                <td>{{ lead.source || '-' }}</td>
+                <td>{{ lead.assigned_to || '-' }}</td>
+                <td>{{ lead.follow_up_date || '-' }}</td>
+                <td>
+                  <button
+                    class="btn btn-secondary"
+                    type="button"
+                    (click)="editLead(lead)">
+                    Edit
+                  </button>
+
+                  <button
+                    class="btn btn-danger"
+                    type="button"
+                    (click)="deleteLead(lead)">
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>

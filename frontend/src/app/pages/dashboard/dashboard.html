@@ -1,0 +1,157 @@
+<div class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="muted">{{ greeting }} · {{ today | date: 'EEEE, d MMMM' }}</p>
+  </div>
+</div>
+<section class="card contact-link-card">
+  <div>
+    <h2>CRM Management</h2>
+    <p>Manage your contacts and leads in one place.</p>
+  </div>
+
+  <a routerLink="/contacts" class="contact-link">
+    Open CRM →
+  </a>
+</section>
+
+@if (store.loadError() && !store.summaryLoaded()) {
+  <section class="card"><app-error-state [message]="store.loadError()" (retry)="store.refresh()" /></section>
+} @else {
+
+<section class="stats" aria-label="Task totals">
+  <a class="stat" routerLink="/tasks" (click)="filterBy('')">
+    <span class="ico tone-brand"><app-icon name="list" /></span>
+    <span class="label">Total tasks</span>
+    @if (store.summaryLoaded()) { <strong>{{ total() }}</strong> } @else { <span class="skeleton sk"></span> }
+  </a>
+  <a class="stat" routerLink="/tasks" (click)="filterBy('To Do')">
+    <span class="ico tone-todo"><app-icon name="inbox" /></span>
+    <span class="label">To do</span>
+    @if (store.summaryLoaded()) { <strong>{{ count('To Do') }}</strong> } @else { <span class="skeleton sk"></span> }
+  </a>
+  <a class="stat" routerLink="/tasks" (click)="filterBy('In Progress')">
+    <span class="ico tone-progress"><app-icon name="clock" /></span>
+    <span class="label">In progress</span>
+    @if (store.summaryLoaded()) { <strong>{{ count('In Progress') }}</strong> } @else { <span class="skeleton sk"></span> }
+  </a>
+  <a class="stat" routerLink="/tasks" (click)="filterBy('Done')">
+    <span class="ico tone-done"><app-icon name="check" /></span>
+    <span class="label">Completed</span>
+    @if (store.summaryLoaded()) { <strong>{{ count('Done') }}</strong> } @else { <span class="skeleton sk"></span> }
+  </a>
+  <div class="stat" [class.alerting]="store.summary().overdue > 0">
+    <span class="ico tone-danger"><app-icon name="alert" /></span>
+    <span class="label">Overdue</span>
+    @if (store.summaryLoaded()) { <strong>{{ store.summary().overdue }}</strong> } @else { <span class="skeleton sk"></span> }
+  </div>
+</section>
+
+<div class="grid">
+  <section class="card">
+    <div class="card-head"><h2>Progress by status</h2></div>
+    <div class="card-body donut-wrap">
+      <div class="donut" [style.background]="donut()" role="img"
+        [attr.aria-label]="completion() + ' percent of tasks completed'">
+        <div class="donut-hole">
+          <strong>{{ completion() }}%</strong>
+          <span class="muted">complete</span>
+        </div>
+      </div>
+      <ul class="legend">
+        @for (s of statusLegend(); track s.label) {
+          <li><i [style.background]="s.color"></i><span>{{ s.label }}</span><b>{{ s.count }}</b></li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Tasks by priority</h2></div>
+    <div class="card-body bars">
+      @for (p of priorityBars(); track p.label) {
+        <div class="bar-row">
+          <span class="bar-label">{{ p.label }}</span>
+          <div class="bar-track"><div class="bar-fill" [style.width.%]="p.width" [style.background]="p.color"></div></div>
+          <b>{{ p.count }}</b>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="card attention" aria-labelledby="att-h">
+    <div class="card-head">
+      <h2 id="att-h">Needs attention</h2>
+      @if (store.attention().length) { <span class="pill-count">{{ store.attention().length }}</span> }
+    </div>
+    <div class="card-body">
+      @if (!store.summaryLoaded()) {
+        @for (n of [1, 2, 3]; track n) { <div class="skeleton row-sk"></div> }
+      } @else if (store.attention().length === 0) {
+        <div class="allclear">
+          <span class="ico-ok"><app-icon name="check" [size]="22" /></span>
+          <strong>You're all caught up</strong>
+          <span class="muted">Nothing is overdue or due in the next 7 days.</span>
+        </div>
+      } @else {
+        <ul class="attn-list">
+          @for (t of store.attention(); track t.id) {
+            <li>
+              <div class="r-main">
+                <strong>{{ t.title }}</strong>
+                <span class="muted">{{ t.assigned_to || 'Unassigned' }} · {{ t.due_date | date: 'd MMM' }}</span>
+              </div>
+              @if (dueInfo(t); as due) { <span class="due-chip" [class]="'due-chip ' + due.tone">{{ due.text }}</span> }
+              <button class="icon-btn" type="button" [attr.aria-label]="'Edit ' + t.title" (click)="store.openEdit(t)">
+                <app-icon name="edit" />
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </section>
+
+  <section class="card recent">
+    <div class="card-head">
+      <h2>Recent tasks</h2>
+      <a class="btn btn-ghost btn-sm" routerLink="/tasks" (click)="filterBy('')">View all</a>
+    </div>
+    <div class="card-body">
+      @if (!store.summaryLoaded()) {
+        @for (n of [1, 2, 3]; track n) { <div class="skeleton row-sk"></div> }
+      } @else if (store.recent().length === 0) {
+        <div class="empty">
+          <app-icon name="inbox" [size]="28" />
+          <p><strong>No tasks yet</strong></p>
+          <p class="muted">Create your first task to start tracking work.</p>
+          <button class="btn btn-primary" type="button" (click)="store.openCreate()">
+            <app-icon name="plus" /> New task
+          </button>
+        </div>
+      } @else {
+        <ul class="recent-list">
+          @for (t of store.recent(); track t.id) {
+            <li>
+              <div class="r-main">
+                <strong>{{ t.title }}</strong>
+                <span class="muted">
+                  {{ t.assigned_to || 'Unassigned' }}
+                  @if (t.due_date) {
+                    · <span [class.overdue]="isOverdue(t)">Due {{ t.due_date | date: 'dd MMM' }}</span>
+                  }
+                </span>
+              </div>
+              <app-priority-badge [value]="t.priority" />
+              <app-status-badge [value]="t.status" />
+              <button class="icon-btn" type="button" [attr.aria-label]="'Edit ' + t.title" (click)="store.openEdit(t)">
+                <app-icon name="edit" />
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </section>
+</div>
+}

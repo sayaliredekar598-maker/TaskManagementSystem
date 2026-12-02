@@ -1,0 +1,29 @@
+:host { position: relative; display: inline-flex; }
+.bell { position: relative; }
+.dot { position: absolute; top: 2px; right: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px;
+  display: grid; place-items: center; font-size: 10px; font-weight: 700; line-height: 1; color: #fff; background: var(--danger);
+  border: 2px solid var(--bg); box-sizing: content-box; transform: translate(25%, -25%); }
+.panel { position: absolute; right: 0; top: calc(100% + 10px); z-index: 60; width: min(380px, calc(100vw - 24px)); max-height: 70vh;
+  display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: var(--shadow-lg); animation: pop .15s ease-out; overflow: hidden; }
+header { padding: 14px 16px 10px; border-bottom: 1px solid var(--border); display: grid; gap: 2px; }
+header .muted { font-size: 12px; }
+ul { list-style: none; margin: 0; padding: 0; overflow-y: auto; }
+li { display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+li:last-child { border-bottom: 0; }
+.ico { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; }
+.ico.created { color: var(--done); background: var(--done-bg); }
+.ico.updated { color: var(--progress); background: var(--progress-bg); }
+.ico.deleted { color: var(--critical); background: var(--critical-bg); }
+.body { min-width: 0; display: grid; gap: 2px; }
+.body p { margin: 0; overflow-wrap: anywhere; }
+.body em { font-style: normal; font-weight: 600; }
+.details { color: var(--text-2); font-size: 13px; }
+.time { font-size: 12px; }
+.empty { padding: 28px 20px; text-align: center; margin: 0; }
+
+/* Phones: the bell sits mid-bar, so anchor the panel to the screen edges instead of the bell. */
+@media (max-width: 560px) {
+  :host { position: static; }
+  .panel { position: fixed; left: 12px; right: 12px; top: 70px; width: auto; max-height: calc(100vh - 90px); }
+}

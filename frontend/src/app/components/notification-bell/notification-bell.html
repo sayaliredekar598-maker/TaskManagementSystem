@@ -1,0 +1,35 @@
+<button class="icon-btn bell" type="button" aria-haspopup="true"
+  [attr.aria-expanded]="activity.panelOpen()"
+  [attr.aria-label]="activity.unread() ? activity.unread() + ' unread notifications' : 'Notifications'"
+  (click)="activity.togglePanel()">
+  <app-icon name="bell" />
+  @if (activity.unread() > 0) {
+    <span class="dot" aria-hidden="true">{{ activity.unread() > 9 ? '9+' : activity.unread() }}</span>
+  }
+</button>
+
+@if (activity.panelOpen()) {
+  <section class="panel" role="dialog" aria-label="Recent activity">
+    <header><h2>Recent activity</h2><span class="muted">Live · updates every few seconds</span></header>
+
+    @if (activity.items().length === 0) {
+      <p class="empty muted">No activity yet. Changes made by you and your teammates will appear here.</p>
+    } @else {
+      <ul>
+        @for (a of activity.items(); track a.id) {
+          <li>
+            <span class="ico" [class]="'ico ' + a.action"><app-icon [name]="icon(a)" [size]="15" /></span>
+            <div class="body">
+              <p>
+                <strong>{{ isMine(a) ? 'You' : a.actor }}</strong> {{ a.action }}
+                <em>“{{ a.task_title }}”</em>
+              </p>
+              @if (a.details) { <p class="details">{{ a.details }}</p> }
+              <span class="time muted">{{ ago(a) }}</span>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}

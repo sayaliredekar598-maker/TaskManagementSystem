@@ -1,0 +1,74 @@
+<div class="backdrop" (click)="!store.saving() && store.closeForm()">
+  <form class="modal" role="dialog" aria-modal="true" aria-labelledby="tf-heading" novalidate
+    (click)="$event.stopPropagation()" (ngSubmit)="submit()">
+    <div class="modal-head">
+      <div>
+        <h2 id="tf-heading">{{ store.editing() ? 'Edit task' : 'Create task' }}</h2>
+        <p class="muted">{{ store.editing() ? 'Update the details below.' : 'Add a new task to your workspace.' }}</p>
+      </div>
+      <button class="icon-btn" type="button" aria-label="Close" (click)="store.closeForm()">
+        <app-icon name="close" />
+      </button>
+    </div>
+
+    <div class="modal-body">
+      @if (store.formError()) {
+        <div class="alert" role="alert">{{ store.formError() }}</div>
+      }
+
+      <div class="field">
+        <label for="tf-title">Title <span aria-hidden="true">*</span></label>
+        <input #titleInput id="tf-title" class="input" type="text" name="title" [attr.maxlength]="maxTitle"
+          placeholder="e.g. Prepare Q3 roadmap" autocomplete="off" required
+          [class.invalid]="titleError()" [attr.aria-invalid]="titleError() ? 'true' : null"
+          aria-describedby="tf-title-msg"
+          [ngModel]="formData().title" (ngModelChange)="update('title', $event)" />
+        <div class="field-foot">
+          <span id="tf-title-msg" class="field-error" role="alert">{{ titleError() }}</span>
+          <span class="muted char-count">{{ formData().title.length }}/{{ maxTitle }}</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="tf-desc">Description</label>
+        <textarea id="tf-desc" class="textarea" name="description" placeholder="Add context, links or acceptance criteria"
+          [ngModel]="formData().description" (ngModelChange)="update('description', $event)"></textarea>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="tf-assignee">Assignee</label>
+          <input id="tf-assignee" class="input" type="text" name="assigned_to" maxlength="150"
+            placeholder="Name" autocomplete="off"
+            [ngModel]="formData().assigned_to" (ngModelChange)="update('assigned_to', $event)" />
+        </div>
+        <div class="field">
+          <label for="tf-due">Due date</label>
+          <input id="tf-due" class="input" type="date" name="due_date"
+            [ngModel]="formData().due_date" (ngModelChange)="update('due_date', $event || null)" />
+        </div>
+        <div class="field">
+          <label for="tf-status">Status</label>
+          <select id="tf-status" class="select" name="status" [ngModel]="formData().status"
+            (ngModelChange)="update('status', $event)">
+            @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+          </select>
+        </div>
+        <div class="field">
+          <label for="tf-priority">Priority</label>
+          <select id="tf-priority" class="select" name="priority" [ngModel]="formData().priority"
+            (ngModelChange)="update('priority', $event)">
+            @for (p of priorities; track p) { <option [value]="p">{{ p }}</option> }
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn btn-secondary" type="button" [disabled]="store.saving()" (click)="store.closeForm()">Cancel</button>
+      <button class="btn btn-primary" type="submit" [disabled]="store.saving()">
+        {{ store.saving() ? 'Saving…' : store.editing() ? 'Save changes' : 'Create task' }}
+      </button>
+    </div>
+  </form>
+</div>

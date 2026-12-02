@@ -1,0 +1,174 @@
+
+<!-- Toast Notification -->
+@if (toastMessage()) {
+  <div class="toast-message" [class.success]="toastType() === 'success'"
+       [class.toast-error]="toastType() === 'error'">
+    <span>{{ toastType() === 'success' ? '✓' : '!' }}</span>
+    {{ toastMessage() }}
+  </div>
+}
+
+<div class="crm-tabs">
+  <button
+    type="button"
+    [class.active]="activeTab() === 'contacts'"
+    (click)="activeTab.set('contacts')">
+    Contacts
+  </button>
+
+  <button
+    type="button"
+    [class.active]="activeTab() === 'leads'"
+    (click)="activeTab.set('leads')">
+    Leads
+  </button>
+</div>
+
+@if (activeTab() === 'contacts') {
+
+  <div class="page-head">
+    <div>
+      <h1>Contacts</h1>
+      <p class="muted">Manage your contacts and leads.</p>
+    </div>
+
+    <button class="btn btn-primary" type="button" (click)="openForm()">
+      + Add Contact
+    </button>
+  </div>
+
+  <section class="stats">
+    <div class="stat">
+      <span class="label">Total Contacts</span>
+      <strong>{{ totalContacts() }}</strong>
+    </div>
+    <div class="stat">
+      <span class="label">Total Leads</span>
+      <strong>{{ totalLeads() }}</strong>
+    </div>
+    <div class="stat">
+      <span class="label">New Leads</span>
+      <strong>{{ newLeads() }}</strong>
+    </div>
+    <div class="stat">
+      <span class="label">Converted Leads</span>
+      <strong>{{ convertedLeads() }}</strong>
+    </div>
+  </section>
+
+  @if (showForm()) {
+    <div class="modal-backdrop" (click)="closeForm()">
+      <section class="task-modal" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+          <div>
+            <h2>{{ editingContactId() ? 'Edit Contact' : 'Create Contact' }}</h2>
+            <p>Add contact details to your CRM.</p>
+          </div>
+
+          <button type="button" class="modal-close" (click)="closeForm()">
+            ×
+          </button>
+        </div>
+
+        <form (ngSubmit)="saveContact()">
+          <div class="form-grid">
+            <label>
+              Full Name *
+              <input type="text" name="name" [(ngModel)]="contactForm.name"
+                placeholder="Enter full name" required />
+            </label>
+
+            <label>
+              Email
+              <input type="email" name="email" [(ngModel)]="contactForm.email"
+                placeholder="Enter email" />
+            </label>
+
+            <label>
+              Phone *
+              <input type="tel" name="phone" [(ngModel)]="contactForm.phone"
+                placeholder="Enter phone number" required />
+            </label>
+
+            <label>
+              Company
+              <input type="text" name="company" [(ngModel)]="contactForm.company"
+                placeholder="Enter company name" />
+            </label>
+
+            <label class="full-width">
+              Address
+              <textarea name="address" [(ngModel)]="contactForm.address"
+                rows="3" placeholder="Enter address"></textarea>
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-secondary" type="button" (click)="closeForm()">
+              Cancel
+            </button>
+
+            <button class="btn btn-primary" type="submit" [disabled]="saving()">
+              {{ saving() ? 'Saving...' : editingContactId() ? 'Update Contact' : 'Create Contact' }}
+            </button>
+          </div>
+        </form>
+
+      </section>
+    </div>
+  }
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Contact List</h2>
+    </div>
+
+    <div class="card-body">
+      @if (loading()) {
+        <p class="muted">Loading contacts...</p>
+      } @else if (error()) {
+        <p class="error">{{ error() }}</p>
+      } @else if (contacts().length === 0) {
+        <p class="muted">No contacts available yet.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Company</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (contact of contacts(); track contact.id) {
+                <tr>
+                  <td>{{ contact.name }}</td>
+                  <td>{{ contact.email }}</td>
+                  <td>{{ contact.phone }}</td>
+                  <td>{{ contact.company }}</td>
+                  <td>
+                    <div class="action-buttons">
+                      <button class="btn btn-secondary" type="button" (click)="editContact(contact)">
+                        Edit
+                      </button>
+                      <button class="btn btn-danger" type="button" (click)="deleteContact(contact)">
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </section>
+
+} @else {
+  <app-leads></app-leads>
+}
